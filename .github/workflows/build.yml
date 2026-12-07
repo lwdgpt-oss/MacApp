@@ -1,0 +1,23 @@
+name: Build DJ Files
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile app
+        run: bash build.sh
+      - name: Verify signature
+        run: codesign --verify --deep --strict 'build/DJ Files.app'
+      - name: Package app
+        run: ditto -c -k --sequesterRsrc --keepParent 'build/DJ Files.app' 'DJ-Files-macOS-arm64.zip'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DJ-Files-macOS-arm64
+          path: DJ-Files-macOS-arm64.zip
+          if-no-files-found: error
